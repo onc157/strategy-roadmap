@@ -46,7 +46,8 @@
   .menuList button.danger:hover{color:var(--crit)}
   .menuList label.roleOpt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--text);font-size:13px}
   .menuList label.roleOpt:hover{background:#232c3e}
-  .fcaret{color:var(--muted);font-size:10px;margin-left:1px}
+  .ic.fcaret,.ic.fcaret svg{width:13px;height:13px}
+  .ic.fcaret{color:var(--muted);margin-left:-2px}
 
   .strategyTabs{display:flex;gap:6px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
   .tab{padding:6px 14px;border-radius:8px 8px 0 0;background:var(--panel2);border:1px solid var(--line);border-bottom:none;cursor:pointer;color:var(--muted);position:relative;top:1px}
@@ -74,6 +75,10 @@
   .scenCard.done:hover{opacity:.8}
   .scenHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .scenTitle{font-size:15px;font-weight:600;color:var(--text)}
+  .scenHeadR{display:flex;align-items:center;gap:6px;flex:none}
+  .scenCopy{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--muted);cursor:pointer}
+  .scenCopy svg{width:15px;height:15px}
+  .scenCopy:hover{color:var(--accent2);border-color:var(--line);background:var(--bg)}
   .scenStage{flex:none;font-size:11px;font-weight:600;color:var(--accent2);background:rgba(124,92,255,.15);border:1px solid var(--line);border-radius:20px;padding:2px 9px;white-space:nowrap}
   .scenRole{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
   .scenDesc{color:var(--text);font-size:13px;line-height:1.45;white-space:pre-wrap;flex:1}
@@ -172,6 +177,10 @@
   .editRow input[type=color]{width:34px;height:34px;flex:none;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--panel2);cursor:pointer}
   .editRow .del{flex:none;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 6px;line-height:1}
   .editRow .del:hover{color:var(--crit)}
+  .editRow .ehandle{flex:none;cursor:grab;color:var(--muted);opacity:.6;font-size:12px;letter-spacing:-2px;padding:0 2px;user-select:none}
+  .editRow .ehandle:hover{opacity:1;color:var(--accent)}
+  .editRow.dragging{opacity:.4}
+  .editRow.dropTarget{box-shadow:0 0 0 1px var(--accent);border-radius:7px}
   .miniSwatches{display:flex;gap:4px;flex:none;align-items:center;flex-wrap:wrap;width:116px}
   .msw{width:16px;height:16px;border-radius:50%;border:none;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
   .msw.on{outline:2px solid var(--text);outline-offset:1px}
@@ -186,7 +195,7 @@
     <span class="chip dirty" id="dirtyFlag" title="Есть изменения, не выгруженные в JSON" style="display:none">● Не сохранено в JSON</span>
     <div class="spacer"></div>
     <div class="menu roadmap-only" id="roleFilterWrap" style="display:none">
-      <button class="btn" onclick="toggleRoleFilter(event)" title="Фильтр по ответственному (роли)"><span class="ic" data-icon="user"></span><span id="roleFilterLabel">Все</span><span class="fcaret">▾</span></button>
+      <button class="btn" onclick="toggleRoleFilter(event)" title="Фильтр по ответственному (роли)"><span class="ic" data-icon="user"></span><span id="roleFilterLabel">Все</span><span class="ic fcaret" data-icon="chevron"></span></button>
       <div class="menuList" id="roleFilterList" onclick="event.stopPropagation()"></div>
     </div>
     <div class="zoom roadmap-only">
@@ -350,7 +359,7 @@
     <div class="field"><label>Этапы (для сценариев)</label>
       <div class="editList" id="s_stages"></div>
       <button class="btn" style="align-self:flex-start;margin-top:6px" onclick="addStageRow()">+ Этап</button>
-      <div class="hint">Список этапов доступен для выбора в карточке сценария (вкладка «Сценарии»).</div>
+      <div class="hint">Доступны для выбора в карточке сценария. Порядок важен: перетаскивайте за ⋮⋮. Последний этап считается завершающим — такие карточки гаснут и уходят в конец.</div>
     </div>
     <div class="modalActions">
       <button class="btn" onclick="closeModal('settingsModal')">Отмена</button>
@@ -961,19 +970,26 @@ function fillSelect(sel, values, cur, emptyLabel){
   if(cur && !values.includes(cur)) opts+=`<option value="${esc(cur)}" selected>${esc(cur)} (вне списка)</option>`;
   sel.innerHTML=opts; sel.value=cur||'';
 }
-function openScenario(id, prefillName){
+// id — редактирование существующего; без id — новый, поля можно предзаполнить объектом prefill
+function openScenario(id, prefill){
   editingScenarioId=id||null;
   const sc = id ? (state.scenarios||[]).find(x=>x.id===id) : null;
-  document.getElementById('scenModalTitle').textContent = sc?'Редактировать сценарий':'Новый сценарий';
-  document.getElementById('sc_name').value = sc?sc.name : (prefillName||'');
-  document.getElementById('sc_desc').value = sc?(sc.desc||'') : '';
-  fillSelect(document.getElementById('sc_assignee'), (state.roles||[]).map(r=>r.name), sc?(sc.assignee||''):'', '— не задан —');
-  fillSelect(document.getElementById('sc_stage'), state.stages||[], sc?(sc.stage||''):'', '— не задан —');
-  document.getElementById('sc_comment').value = sc?(sc.comment||'') : '';
+  const v = sc || prefill || {};
+  document.getElementById('scenModalTitle').textContent = sc?'Редактировать сценарий':(prefill&&prefill.copy?'Новый сценарий (копия)':'Новый сценарий');
+  document.getElementById('sc_name').value = v.name||'';
+  document.getElementById('sc_desc').value = v.desc||'';
+  fillSelect(document.getElementById('sc_assignee'), (state.roles||[]).map(r=>r.name), v.assignee||'', '— не задан —');
+  fillSelect(document.getElementById('sc_stage'), stageNames(), v.stage||'', '— не задан —');
+  document.getElementById('sc_comment').value = v.comment||'';
   document.getElementById('scenDeleteBtn').style.display = sc?'inline-block':'none';
   openModal('scenModal');
 }
-function openScenarioForGroup(groupName){ openScenario(null, groupName); } // кнопка «=>» у группы (#24)
+function openScenarioForGroup(groupName){ openScenario(null, {name:groupName}); } // кнопка «⇒» у группы (#24)
+// Копия: окно добавления нового сценария с полями исходного; даты у копии — свои, на момент сохранения
+function copyScenario(id){
+  const sc=(state.scenarios||[]).find(x=>x.id===id); if(!sc) return;
+  openScenario(null, {copy:true, name:sc.name+' (копия)', desc:sc.desc, assignee:sc.assignee, stage:sc.stage, comment:sc.comment});
+}
 function saveScenario(){
   const name=document.getElementById('sc_name').value.trim();
   const assignee=document.getElementById('sc_assignee').value;
@@ -994,7 +1010,12 @@ function saveScenario(){
   closeModal('scenModal'); render();
 }
 function setScenSort(v){ state.scenSort=v||'added'; render(); }
-function lastStage(){ const s=state.stages||[]; return s.length?s[s.length-1]:null; }
+// Этапы: [{name,color}]. Раньше хранились строками — нормализуем на чтении (старые данные не ломаются)
+function stageList(){ return (state.stages||[]).map(s=>typeof s==='string'?{name:s,color:STAGE_DEF_COLOR}:s); }
+function stageNames(){ return stageList().map(s=>s.name); }
+function lastStage(){ const s=stageNames(); return s.length?s[s.length-1]:null; }
+// Плашка этапа на карточке красится цветом этапа
+function stageBadgeStyle(name){ const s=stageList().find(x=>x.name===name), c=s&&esc(s.color); return c?`color:${c};background:${c}26;border-color:${c}66`:''; }
 function deleteScenario(){
   if(!editingScenarioId) return;
   state.scenarios=(state.scenarios||[]).filter(s=>s.id!==editingScenarioId);
@@ -1005,7 +1026,7 @@ function renderScenarios(){
   const sortSel=document.getElementById('scenSort'); if(sortSel) sortSel.value=state.scenSort||'added';
   const list=[...(state.scenarios||[])];
   if(!list.length){ host.innerHTML='<div class="scenEmpty">Пока нет сценариев. Нажмите «+ Сценарий» вверху справа.</div>'; return; }
-  const stages=state.stages||[], last=lastStage(), sort=state.scenSort||'added';
+  const stages=stageNames(), last=lastStage(), sort=state.scenSort||'added';
   const isDone=sc=> !!last && sc.stage===last;
   const stageIdx=sc=>{ const i=stages.indexOf(sc.stage); return i<0?999:i; };
   // «Завершённые» (последний этап) — всегда в конец; внутри групп — выбранная сортировка
@@ -1019,7 +1040,7 @@ function renderScenarios(){
   host.innerHTML=list.map(sc=>{
     const col=roleColor(sc.assignee)||'var(--muted)';
     return `<div class="scenCard${isDone(sc)?' done':''}" onclick="openScenario('${sc.id}')">
-      <div class="scenHead"><span class="scenTitle">${esc(sc.name)}</span>${sc.stage?`<span class="scenStage">${esc(sc.stage)}</span>`:''}</div>
+      <div class="scenHead"><span class="scenTitle">${esc(sc.name)}</span><span class="scenHeadR">${sc.stage?`<span class="scenStage" style="${stageBadgeStyle(sc.stage)}">${esc(sc.stage)}</span>`:''}<button class="scenCopy" title="Копировать сценарий" onclick="event.stopPropagation();copyScenario('${sc.id}')">${iconSvg('copy')}</button></span></div>
       ${sc.assignee?`<div class="scenRole"><i class="sw" style="border-radius:50%;width:10px;height:10px;background:${esc(col)}"></i> ${esc(sc.assignee)}</div>`:''}
       ${sc.desc?`<div class="scenDesc">${esc(sc.desc)}</div>`:''}
       ${sc.comment?`<div class="scenComment">💬 ${esc(sc.comment)}</div>`:''}
@@ -1219,13 +1240,14 @@ function saveSettings(){
   // Этапы для сценариев (#24): список имён, пустые и дубли убираем
   const stages=[];
   document.querySelectorAll('#s_stages .editRow').forEach(row=>{
-    const name=row.querySelector('.st-name').value.trim(); if(name && !stages.includes(name)) stages.push(name);
+    const name=row.querySelector('.st-name').value.trim();
+    if(name && !stages.some(s=>s.name===name)) stages.push({name,color:pickedColor(row,STAGE_DEF_COLOR)});
   });
   state.stages=stages;
   closeModal('settingsModal'); render();
 }
 /* ---- Редакторы ролей и важных дат в настройках (#17, #15) ---- */
-const ROLE_DEF_COLOR='#7c5cff', MARKER_DEF_COLOR='#38bdf8';
+const ROLE_DEF_COLOR='#7c5cff', MARKER_DEF_COLOR='#38bdf8', STAGE_DEF_COLOR='#7c5cff';
 // Та же палитра, что и в карточке задачи (12 цветов), без свободного color-picker
 const SWATCHES=PALETTE;
 function swatchPickerHtml(sel){
@@ -1246,22 +1268,25 @@ function markerRowHtml(name,date,color){
     swatchPickerHtml(color||MARKER_DEF_COLOR)+
     `<button class="del" title="Удалить" onclick="this.closest('.editRow').remove()">✕</button></div>`;
 }
-function stageRowHtml(name){
-  return `<div class="editRow"><input type="text" class="st-name" placeholder="Этап, напр. Пилот" value="${esc(name||'')}">`+
+function stageRowHtml(name,color){
+  return `<div class="editRow"><span class="ehandle" title="Перетащите, чтобы изменить порядок">⋮⋮</span><input type="text" class="st-name" placeholder="Этап, напр. Пилот" value="${esc(name||'')}">`+
+    swatchPickerHtml(color||STAGE_DEF_COLOR)+
     `<button class="del" title="Удалить" onclick="this.closest('.editRow').remove()">✕</button></div>`;
 }
 function renderRolesEditor(){ document.getElementById('s_roles').innerHTML=(state.roles||[]).map(r=>roleRowHtml(r.name,r.color)).join(''); }
 function renderMarkersEditor(){ document.getElementById('s_markers').innerHTML=(state.markers||[]).map(m=>markerRowHtml(m.name,m.date,m.color)).join(''); }
-function renderStagesEditor(){ document.getElementById('s_stages').innerHTML=(state.stages||[]).map(st=>stageRowHtml(st)).join(''); }
+function renderStagesEditor(){ document.getElementById('s_stages').innerHTML=stageList().map(st=>stageRowHtml(st.name,st.color)).join(''); }
 function addRoleRow(){ document.getElementById('s_roles').insertAdjacentHTML('beforeend',roleRowHtml('',ROLE_DEF_COLOR)); }
 function addMarkerRow(){ document.getElementById('s_markers').insertAdjacentHTML('beforeend',markerRowHtml('',state.deadline||fmt(new Date()),MARKER_DEF_COLOR)); }
-function addStageRow(){ document.getElementById('s_stages').insertAdjacentHTML('beforeend',stageRowHtml('')); }
+function addStageRow(){ document.getElementById('s_stages').insertAdjacentHTML('beforeend',stageRowHtml('',STAGE_DEF_COLOR)); }
 
 /* ================= Иконки (единый набор, монохром, SVG) ================= */
 const ICONS={
   tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/>',
   flag:'<path d="M4 22V3"/><path d="M4 4h13l-2.5 4L17 12H4z"/>',
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  chevron:'<path d="M6 9l6 6 6-6"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   more:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
   download:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
@@ -1271,7 +1296,9 @@ const ICONS={
   reset:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
-function initIcons(){ document.querySelectorAll('.ic[data-icon]').forEach(e=>{ e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.dataset.icon]||''}</svg>`; }); }
+// SVG иконки строкой — для динамической разметки (карточки сценариев и т.п.)
+function iconSvg(name){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`; }
+function initIcons(){ document.querySelectorAll('.ic[data-icon]').forEach(e=>{ e.innerHTML=iconSvg(e.dataset.icon); }); }
 
 /* ================= Modal utils ================= */
 function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -1341,6 +1368,23 @@ function seed(){
   grip.addEventListener('mousedown',e=>{ drag=true; sx=e.clientX; sw=parseInt(getComputedStyle(gantt).getPropertyValue('--leftW'))||360; grip.classList.add('active'); document.body.style.userSelect='none'; e.preventDefault(); });
   window.addEventListener('mousemove',e=>{ if(!drag)return; const w=Math.min(760,Math.max(220,sw+(e.clientX-sx))); gantt.style.setProperty('--leftW',w+'px'); });
   window.addEventListener('mouseup',()=>{ if(!drag)return; drag=false; grip.classList.remove('active'); document.body.style.userSelect=''; localStorage.setItem('roadmap_leftW',getComputedStyle(gantt).getPropertyValue('--leftW').trim()); });
+})();
+
+// Перетаскивание этапов в настройках: порядок важен (последний этап = завершающий).
+// Порядок берётся из DOM при saveSettings, поэтому достаточно переставить строки.
+(function stagesDnD(){
+  const box=document.getElementById('s_stages'); let drag=null;
+  const clear=()=>box.querySelectorAll('.dropTarget').forEach(x=>x.classList.remove('dropTarget'));
+  // тянуть можно только за ручку — иначе draggable-строка мешает выделять текст в поле
+  box.addEventListener('mousedown',e=>{ const row=e.target.closest('.editRow'); if(row) row.draggable=!!e.target.closest('.ehandle'); });
+  box.addEventListener('dragstart',e=>{ drag=e.target.closest('.editRow'); if(!drag) return; e.dataTransfer.effectAllowed='move'; drag.classList.add('dragging'); });
+  // без dragleave (мигает на дочерних элементах): подсветку переставляем на dragover
+  box.addEventListener('dragover',e=>{ const row=e.target.closest('.editRow'); if(!drag||!row||row===drag) return; e.preventDefault();
+    if(!row.classList.contains('dropTarget')){ clear(); row.classList.add('dropTarget'); } });
+  box.addEventListener('drop',e=>{ e.preventDefault(); const row=e.target.closest('.editRow'); if(!drag||!row||row===drag) return;
+    const rows=[...box.children];
+    if(rows.indexOf(drag)<rows.indexOf(row)) row.after(drag); else row.before(drag); }); // вниз — после цели, вверх — перед
+  box.addEventListener('dragend',()=>{ if(drag){ drag.classList.remove('dragging'); drag.draggable=false; } drag=null; clear(); });
 })();
 
 // #14: предупреждать браузером о несохранённых (не выгруженных в JSON) изменениях
