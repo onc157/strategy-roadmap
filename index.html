@@ -44,6 +44,9 @@
   .menuList button:hover{background:#232c3e}
   .menuSep{height:1px;background:var(--line);margin:5px 6px}
   .menuList button.danger:hover{color:var(--crit)}
+  .menuList label.roleOpt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--text);font-size:13px}
+  .menuList label.roleOpt:hover{background:#232c3e}
+  .fcaret{color:var(--muted);font-size:10px;margin-left:1px}
 
   .strategyTabs{display:flex;gap:6px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
   .tab{padding:6px 14px;border-radius:8px 8px 0 0;background:var(--panel2);border:1px solid var(--line);border-bottom:none;cursor:pointer;color:var(--muted);position:relative;top:1px}
@@ -54,6 +57,28 @@
   .tabEdit{background:var(--bg);border:1px solid var(--accent);border-radius:5px;color:var(--text);padding:2px 6px;font:inherit;width:180px;outline:none}
   .tab .x{margin-left:8px;opacity:.5}
   .tab .x:hover{opacity:1;color:var(--crit)}
+  .tabsSpacer{flex:1}
+  .tab.tabScenarios{color:var(--accent2)}
+  .tab.tabScenarios.active{color:var(--text);border-color:var(--accent2);border-bottom-color:var(--bg)}
+  /* Сценарии (#24): кнопка «⇒» у группы + доска карточек */
+  .g-group .gscen{flex:none;background:transparent;border:none;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1;border-radius:4px;font-size:14px;font-weight:700}
+  .g-group .gscen:hover{color:var(--accent2);background:#232c3e}
+  .scenariosView{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  .scenToolbar{display:flex;gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .scenToolbar select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:0 8px;height:30px;color:var(--text)}
+  .scenBoard{flex:1;overflow:auto;display:flex;flex-wrap:wrap;gap:16px;padding:20px;align-content:flex-start}
+  .scenEmpty{color:var(--muted);padding:40px}
+  .scenCard{width:400px;min-height:250px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+  .scenCard:hover{border-color:var(--accent2);background:var(--panel2)}
+  .scenCard.done{opacity:.5;filter:saturate(.6)}
+  .scenCard.done:hover{opacity:.8}
+  .scenHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .scenTitle{font-size:15px;font-weight:600;color:var(--text)}
+  .scenStage{flex:none;font-size:11px;font-weight:600;color:var(--accent2);background:rgba(124,92,255,.15);border:1px solid var(--line);border-radius:20px;padding:2px 9px;white-space:nowrap}
+  .scenRole{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+  .scenDesc{color:var(--text);font-size:13px;line-height:1.45;white-space:pre-wrap;flex:1}
+  .scenComment{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:8px;white-space:pre-wrap}
+  .scenDates{color:var(--muted);font-size:11px;display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 
   /* Единый контейнер прокрутки: имена «примораживаются» слева, диаграмма справа.
      Вертикаль общая физически — строки не могут разъехаться. */
@@ -110,7 +135,6 @@
   .mini{color:var(--muted);font-size:11px}
   svg{display:block}
   .barLabel{fill:#fff;font-size:11px;pointer-events:none}
-  .rowName{fill:var(--text);font-size:12px}
   .axisText{fill:var(--muted);font-size:10px}
   .legend{display:flex;gap:16px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
   .legend span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
@@ -135,7 +159,7 @@
   .field input,.field select,.field textarea{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--text)}
   .row2{display:flex;gap:12px}
   .row2>*{flex:1}
-  .depsBox{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px}
+  .depsBox{position:relative;display:flex;flex-direction:column;gap:4px;max-height:400px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px}
   .depsBox label{display:flex;gap:8px;align-items:center;color:var(--text);font-size:12px;cursor:pointer}
   .depGroup{color:var(--accent);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:6px 0 1px;padding-top:4px;border-top:1px solid var(--line)}
   .depGroup:first-child{border-top:none;padding-top:0;margin-top:0}
@@ -152,12 +176,6 @@
   .msw{width:16px;height:16px;border-radius:50%;border:none;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
   .msw.on{outline:2px solid var(--text);outline-offset:1px}
 
-  .cmpGrid{display:flex;gap:14px;flex-wrap:wrap}
-  .cmpCard{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .cmpCard h3{margin:0 0 10px;font-size:14px}
-  .cmpCard .num{font-size:22px;font-weight:700}
-  .cmpRow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);color:var(--muted)}
-  .cmpRow b{color:var(--text)}
   .hint{color:var(--muted);font-size:11px;margin-top:2px}
 </style>
 </head>
@@ -167,20 +185,21 @@
     <h1><span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="13" height="3.4" rx="1.7" fill="#4f8cff"/><rect x="7" y="10.3" width="14" height="3.4" rx="1.7" fill="#7c5cff"/><rect x="3" y="16.1" width="9" height="3.4" rx="1.7" fill="#ffb020"/></svg></span>Roadmap Creator</h1>
     <span class="chip dirty" id="dirtyFlag" title="Есть изменения, не выгруженные в JSON" style="display:none">● Не сохранено в JSON</span>
     <div class="spacer"></div>
-    <label class="dl" id="roleFilterWrap" title="Фильтр по ответственному (роли)" style="display:none"><span class="ic" data-icon="user"></span><select id="roleFilter" onchange="setRoleFilter(this.value)"></select></label>
-    <div class="zoom">
+    <div class="menu roadmap-only" id="roleFilterWrap" style="display:none">
+      <button class="btn" onclick="toggleRoleFilter(event)" title="Фильтр по ответственному (роли)"><span class="ic" data-icon="user"></span><span id="roleFilterLabel">Все</span><span class="fcaret">▾</span></button>
+      <div class="menuList" id="roleFilterList" onclick="event.stopPropagation()"></div>
+    </div>
+    <div class="zoom roadmap-only">
       <button class="zb" data-z="day" onclick="setZoom('day')" title="День">D</button>
       <button class="zb" data-z="week" onclick="setZoom('week')" title="Неделя">W</button>
       <button class="zb" data-z="month" onclick="setZoom('month')" title="Месяц">M</button>
     </div>
-    <label class="dl" title="Дедлайн квартала"><span class="ic" data-icon="flag"></span><input type="date" id="deadlineInput" onchange="setDeadline(this.value)"></label>
-    <button class="btn" id="labelToggle" onclick="toggleLabel()"><span class="ic" data-icon="tag"></span></button>
-    <button class="btn primary" onclick="openTask()"><span class="ic" data-icon="plus"></span>Задача</button>
+    <label class="dl roadmap-only" title="Дедлайн квартала"><span class="ic" data-icon="flag"></span><input type="date" id="deadlineInput" onchange="setDeadline(this.value)"></label>
+    <button class="btn roadmap-only" id="labelToggle" onclick="toggleLabel()"><span class="ic" data-icon="tag"></span></button>
+    <button class="btn primary" onclick="onAddClick()"><span class="ic" data-icon="plus"></span><span id="addBtnText">Задача</span></button>
     <div class="menu" id="fileMenu">
       <button class="btn" onclick="toggleMenu(event)"><span class="ic" data-icon="more"></span>Ещё</button>
       <div class="menuList">
-        <button onclick="openCompare()"><span class="ic" data-icon="bar"></span>Сравнить стратегии</button>
-        <div class="menuSep"></div>
         <button onclick="exportJSON()"><span class="ic" data-icon="download"></span>Экспорт JSON</button>
         <button onclick="exportPNG()"><span class="ic" data-icon="image"></span>Экспорт PNG</button>
         <button onclick="exportXLSX()"><span class="ic" data-icon="table"></span>Экспорт Excel</button>
@@ -214,9 +233,19 @@
       </div>
       <div class="grip" id="grip" title="Тяните, чтобы изменить ширину колонки"></div>
     </section>
+    <section class="scenariosView" id="scenariosView" style="display:none">
+      <div class="scenToolbar">
+        <label class="dl">Сортировка <select id="scenSort" onchange="setScenSort(this.value)">
+          <option value="added">по дате добавления</option>
+          <option value="stage_changed">по дате изменения статуса</option>
+          <option value="status">по статусу</option>
+        </select></label>
+      </div>
+      <div class="scenBoard" id="scenBoard"></div>
+    </section>
   </main>
 
-  <div class="legend">
+  <div class="legend roadmap-only">
     <span><i class="sw" style="background:var(--accent)"></i> Обычная задача</span>
     <span><i class="sw" style="background:var(--crit)"></i> За дедлайном ⚠ (задача финиширует позже линии дедлайна)</span>
     <span><i class="sw" style="width:11px;height:11px;border-radius:2px;background:var(--milestone);transform:rotate(45deg)"></i> Веха</span>
@@ -280,12 +309,23 @@
   </div>
 </div>
 
-<!-- Compare modal -->
-<div class="overlay" id="cmpModal">
-  <div class="modal" style="width:760px">
-    <h2>Сравнение стратегий</h2>
-    <div class="cmpGrid" id="cmpGrid"></div>
-    <div class="modalActions"><button class="btn primary" onclick="closeModal('cmpModal')">Закрыть</button></div>
+<!-- Scenario modal (#24) -->
+<div class="overlay" id="scenModal">
+  <div class="modal" style="width:600px">
+    <h2 id="scenModalTitle">Сценарий</h2>
+    <div class="field"><label>Название *</label><input id="sc_name" placeholder="Напр. Пилот на одном контуре"></div>
+    <div class="field"><label>Описание сценария</label><textarea id="sc_desc" rows="3" placeholder="Суть сценария"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Ответственный *</label><select id="sc_assignee"></select></div>
+      <div class="field"><label>Этап *</label><select id="sc_stage"></select></div>
+    </div>
+    <div class="field"><label>Комментарий</label><textarea id="sc_comment" rows="2" placeholder="Заметки, риски, условия"></textarea></div>
+    <div class="modalActions">
+      <button class="btn danger" id="scenDeleteBtn" onclick="deleteScenario()">Удалить</button>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn" onclick="closeModal('scenModal')">Отмена</button>
+      <button class="btn primary" onclick="saveScenario()">Сохранить</button>
+    </div>
   </div>
 </div>
 
@@ -307,6 +347,11 @@
       <button class="btn" style="align-self:flex-start;margin-top:6px" onclick="addMarkerRow()">+ Дата</button>
       <div class="hint">Вертикальные линии с важными вехами.</div>
     </div>
+    <div class="field"><label>Этапы (для сценариев)</label>
+      <div class="editList" id="s_stages"></div>
+      <button class="btn" style="align-self:flex-start;margin-top:6px" onclick="addStageRow()">+ Этап</button>
+      <div class="hint">Список этапов доступен для выбора в карточке сценария (вкладка «Сценарии»).</div>
+    </div>
     <div class="modalActions">
       <button class="btn" onclick="closeModal('settingsModal')">Отмена</button>
       <button class="btn primary" onclick="saveSettings()">Сохранить</button>
@@ -320,6 +365,7 @@ const STORE_KEY = 'roadmap_multiagent_v1';
 let state = load() || seed();
 let editingTaskId = null;
 let depSel = new Set(); // выбранные предшественники (хранится отдельно от DOM — переживает фильтрацию)
+let depsEff = null; // расписание на момент открытия карточки — для списка связей и его поиска
 let selColor='#4f8cff', selProgress=0;
 let frozenRows=null; // во время перетаскивания порядок строк не пересчитывается (иначе блоки прыгают)
 let dirty=false; // #14: есть изменения данных, не выгруженные в JSON
@@ -333,13 +379,10 @@ function activeStrategy(){ return state.strategies.find(s=>s.id===state.active);
 
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); refreshDirty(); }
 // #14: «значимый» снимок — только данные плана, без чисто видовых полей
-// (свёрнутость групп, зум, подпись баров, активная вкладка, фильтр по роли).
-function meaningfulSnapshot(){
-  const c=JSON.parse(JSON.stringify(state));
-  delete c.zoom; delete c.barLabel; delete c.active; delete c.roleFilter;
-  (c.strategies||[]).forEach(s=>(s.groups||[]).forEach(g=>{ delete g.collapsed; }));
-  return JSON.stringify(c);
-}
+// (свёрнутость групп, зум, подпись баров, активная вкладка/вид, фильтр, сортировка сценариев).
+// Имена ключей уникальны для вида — в данных таких полей нет, поэтому фильтруем на любой глубине.
+const VIEW_KEYS=new Set(['zoom','barLabel','active','roleFilter','view','scenSort','collapsed']);
+function meaningfulSnapshot(){ return JSON.stringify(state,(k,v)=>VIEW_KEYS.has(k)?undefined:v); }
 function markDirty(v){ dirty=v; const el=document.getElementById('dirtyFlag'); if(el) el.style.display=v?'inline-flex':'none'; }
 // Есть ли невыгруженные изменения данных: сравниваем текущий значимый снимок с сохранённым
 function refreshDirty(){ if(booting) return; markDirty(meaningfulSnapshot()!==savedSnapshot); }
@@ -349,19 +392,15 @@ function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)); }catch
 
 /* ================= Date helpers (working days) ================= */
 function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
-function fmt(dt){ return dt.toISOString().slice(0,10); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+// Локальная дата YYYY-MM-DD. Не toISOString(): он даёт UTC, и в UTC+3 полночь уезжает на день назад
+function fmt(dt){ return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate()); }
 // Метка «дата_время» для имён файлов: локальное время, без запрещённых в имени символов (:)
-function stampNow(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'-'+p(d.getSeconds()); }
+function stampNow(){ const d=new Date(); return fmt(d)+'_'+pad2(d.getHours())+'-'+pad2(d.getMinutes())+'-'+pad2(d.getSeconds()); }
 function addWorkDays(dt, n){ // add n working days, skip Sat/Sun
   const d=new Date(dt); let added=0;
   while(added<n){ d.setDate(d.getDate()+1); const wd=d.getDay(); if(wd!==0&&wd!==6) added++; }
   return d;
-}
-function workDaysBetween(a,b){ // number of working days from a (inclusive) to b (exclusive-ish)
-  let d=new Date(a), c=0;
-  while(d<b){ const wd=d.getDay(); if(wd!==0&&wd!==6) c++; d.setDate(d.getDate()+1); }
-  return c;
 }
 function addDays(dt,n){ const d=new Date(dt); d.setDate(d.getDate()+n); return d; }
 function isWeekend(d){ const w=d.getDay(); return w===0||w===6; }
@@ -393,27 +432,13 @@ function resolveDates(tasks){
   return memo;
 }
 
-/* ================= Critical path (CPM с автопланированием) ================= */
+/* ================= Расписание: границы дат по эффективным стартам/финишам ================= */
 function computeSchedule(tasks){
-  if(!tasks.length) return {minStart:new Date(),maxEnd:new Date(),critical:new Set(),eff:{}};
+  if(!tasks.length) return {minStart:new Date(),maxEnd:new Date(),eff:{}};
   const eff=resolveDates(tasks);
   let minStart=eff[tasks[0].id].start, maxEnd=eff[tasks[0].id].end;
   tasks.forEach(t=>{ const s=eff[t.id].start,e=eff[t.id].end; if(s<minStart)minStart=s; if(e>maxEnd)maxEnd=e; });
-
-  const ES={}, EF={}, LS={}, LF={};
-  tasks.forEach(t=>{ ES[t.id]=workDaysBetween(minStart,eff[t.id].start); EF[t.id]=ES[t.id]+Math.max(t.dur,t.milestone?0:1)-(t.milestone?0:1); });
-  const succ={}; tasks.forEach(t=>succ[t.id]=[]);
-  tasks.forEach(t=>(t.deps||[]).forEach(d=>{ if(succ[d]) succ[d].push(t.id); }));
-  const projEnd=Math.max(...tasks.map(t=>EF[t.id]));
-  const order=[...tasks].sort((a,b)=>EF[b.id]-EF[a.id]);
-  order.forEach(t=>{
-    if(succ[t.id].length===0){ LF[t.id]=projEnd; }
-    else { LF[t.id]=Math.min(...succ[t.id].map(s=>LS[s]!==undefined?LS[s]:projEnd)); }
-    LS[t.id]=LF[t.id]-(EF[t.id]-ES[t.id]);
-  });
-  const critical=new Set();
-  tasks.forEach(t=>{ if(Math.abs((LS[t.id]||0)-(ES[t.id]||0))<0.5 && (t.deps?.length || succ[t.id].length || EF[t.id]===projEnd)) critical.add(t.id); });
-  return {minStart,maxEnd,critical,eff};
+  return {minStart,maxEnd,eff};
 }
 
 /* ================= Rendering ================= */
@@ -421,43 +446,57 @@ function render(){
   state.zoom=state.zoom||'day';
   state.deadline=state.deadline||'2026-09-30';
   state.barLabel=state.barLabel||'assignee';
-  renderRoleFilter();
+  state.view=state.view||'roadmap';
+  const scv=state.view==='scenarios';
+  // Переключение вида: трек (roadmap) ↔ доска сценариев (#24)
+  const gantt=document.querySelector('.gantt'); if(gantt) gantt.style.display=scv?'none':'';
+  const sView=document.getElementById('scenariosView'); if(sView) sView.style.display=scv?'':'none';
+  document.querySelectorAll('.roadmap-only').forEach(el=>el.style.display=scv?'none':'');
+  const addT=document.getElementById('addBtnText'); if(addT) addT.textContent=scv?'Сценарий':'Задача';
+  if(!scv) renderRoleFilter(); // в сценариях фильтр по роли скрыт (roadmap-only)
   renderTabs();
-  renderTasks();
-  renderGantt();
+  if(scv) renderScenarios(); else renderTrack();
   const di=document.getElementById('deadlineInput'); if(di) di.value=state.deadline;
   document.querySelectorAll('.zb').forEach(b=>b.classList.toggle('active',b.dataset.z===state.zoom));
   const lt=document.getElementById('labelToggle'); if(lt) lt.title='Подпись на барах: '+(state.barLabel==='name'?'имя задачи':'ответственный')+' — клик, чтобы сменить';
   save();
 }
-// Наполнение фильтра по роли в шапке (#17). Прячем, если ролей нет.
+// Мультиселект-фильтр по ответственным/ролям в шапке (#17, #21). Прячем, если ролей нет.
+function roleFilterSet(){ return Array.isArray(state.roleFilter)?state.roleFilter:(state.roleFilter?[state.roleFilter]:[]); }
 function renderRoleFilter(){
-  const wrap=document.getElementById('roleFilterWrap'), sel=document.getElementById('roleFilter');
-  if(!wrap||!sel) return;
+  const wrap=document.getElementById('roleFilterWrap'), list=document.getElementById('roleFilterList'), label=document.getElementById('roleFilterLabel');
+  if(!wrap||!list) return;
   const roles=state.roles||[];
-  if(!roles.length){ wrap.style.display='none'; state.roleFilter=''; return; }
-  if(state.roleFilter && !roles.some(r=>r.name===state.roleFilter)) state.roleFilter=''; // роль удалили
+  if(!roles.length){ wrap.style.display='none'; state.roleFilter=[]; return; }
+  let sel=roleFilterSet().filter(n=>roles.some(r=>r.name===n)); // убрать удалённые роли
+  state.roleFilter=sel;
   wrap.style.display='';
-  sel.innerHTML='<option value="">Все</option>'+roles.map(r=>`<option value="${esc(r.name)}"${state.roleFilter===r.name?' selected':''}>${esc(r.name)}</option>`).join('');
+  if(label) label.textContent = sel.length ? (sel.length===1?sel[0]:sel.length+' выбрано') : 'Все';
+  list.innerHTML=
+    (sel.length?`<button class="danger" onclick="clearRoleFilter(event)">Сбросить фильтр</button><div class="menuSep"></div>`:'')+
+    roles.map(r=>`<label class="roleOpt"><input type="checkbox" ${sel.includes(r.name)?'checked':''} onchange="toggleRoleFilterValue('${esc(r.name)}',this.checked)"><i class="sw" style="border-radius:50%;width:11px;height:11px;background:${esc(r.color)}"></i> ${esc(r.name)}</label>`).join('');
 }
-function setRoleFilter(v){ state.roleFilter=v||''; render(); }
+function toggleRoleFilter(e){ e.stopPropagation(); const m=document.getElementById('roleFilterWrap'); if(m) m.classList.toggle('open'); }
+function toggleRoleFilterValue(name,on){ const s=new Set(roleFilterSet()); if(on) s.add(name); else s.delete(name); state.roleFilter=[...s]; render(); }
+function clearRoleFilter(e){ if(e) e.stopPropagation(); state.roleFilter=[]; render(); }
 function toggleMenu(e){ e.stopPropagation(); document.getElementById('fileMenu').classList.toggle('open'); }
-document.addEventListener('click',()=>{ const m=document.getElementById('fileMenu'); if(m) m.classList.remove('open'); });
+document.addEventListener('click',()=>{ ['fileMenu','roleFilterWrap'].forEach(id=>{ const m=document.getElementById(id); if(m) m.classList.remove('open'); }); });
 function setZoom(z){ state.zoom=z; render(); }
 function setDeadline(v){ if(v) state.deadline=v; render(); }
 function toggleLabel(){ state.barLabel = state.barLabel==='name'?'assignee':'name'; render(); }
 
 function renderTabs(){
   const el=document.getElementById('tabs'); el.innerHTML='';
+  const scv=state.view==='scenarios';
   state.strategies.forEach(s=>{
     const t=document.createElement('div');
-    t.className='tab'+(s.id===state.active?' active':'');
+    t.className='tab'+(!scv&&s.id===state.active?' active':'');
     t.innerHTML = `<span class="tabName" title="Двойной клик — переименовать">${esc(s.name)}</span>`+(state.strategies.length>1?`<span class="x" title="Удалить">✕</span>`:'');
     const nameSpan=t.querySelector('.tabName');
     let clickTimer=null;
     nameSpan.onclick=()=>{
       if(clickTimer) return; // второй клик двойного — не активируем, ждём dblclick
-      clickTimer=setTimeout(()=>{ clickTimer=null; if(state.active!==s.id){ state.active=s.id; render(); } },220);
+      clickTimer=setTimeout(()=>{ clickTimer=null; if(state.active!==s.id||state.view!=='roadmap'){ state.active=s.id; state.view='roadmap'; render(); } },220);
     };
     nameSpan.ondblclick=(e)=>{ e.stopPropagation(); if(clickTimer){ clearTimeout(clickTimer); clickTimer=null; } beginRename(s.id,nameSpan); };
     const x=t.querySelector('.x'); if(x) x.onclick=(e)=>{ e.stopPropagation(); if(confirm('Удалить стратегию «'+s.name+'»?')){ state.strategies=state.strategies.filter(z=>z.id!==s.id); if(state.active===s.id) state.active=state.strategies[0].id; render(); } };
@@ -471,6 +510,12 @@ function renderTabs(){
   });
   const add=document.createElement('button'); add.className='btn ghost'; add.textContent='+ Стратегия'; add.onclick=openStrategy;
   el.appendChild(add);
+  // Вкладка «Сценарии» (#24) — отдельный вид без временного трека
+  const sp=document.createElement('div'); sp.className='tabsSpacer'; el.appendChild(sp);
+  const sc=document.createElement('div'); sc.className='tab tabScenarios'+(scv?' active':'');
+  sc.innerHTML='<span class="tabName">⬢ Сценарии</span>';
+  sc.querySelector('.tabName').onclick=()=>{ if(state.view!=='scenarios'){ state.view='scenarios'; render(); } };
+  el.appendChild(sc);
 }
 // Смена порядка стратегий перетаскиванием вкладок (#8)
 let dragTabId=null;
@@ -533,38 +578,45 @@ function taskColor(t){ return roleColor(t.assignee)||t.color; }
 // Синхронизируем с фактическими группами задач: добавляем новые (по ранней дате, «Другое» — в конец),
 // убираем исчезнувшие, сохраняем ручной порядок и JIRA существующих.
 function syncGroups(strat,eff){
-  strat.groups=strat.groups||[];
-  const map={}; strat.tasks.forEach(t=>{ (map[groupOf(t)]=map[groupOf(t)]||[]).push(t); });
-  const present=Object.keys(map);
-  const earliest={}; present.forEach(n=>{ earliest[n]=Math.min(...map[n].map(t=>+eff[t.id].start)); });
-  let ordered=strat.groups.map(g=>g.name).filter(n=>present.includes(n));
-  const missing=present.filter(n=>!ordered.includes(n))
-    .sort((a,b)=> (a===DEFAULT_GROUP?1:0)-(b===DEFAULT_GROUP?1:0) || earliest[a]-earliest[b]);
-  ordered=[...ordered,...missing];
-  strat.groups=ordered.map(n=>{ const ex=strat.groups.find(g=>g.name===n); return {name:n,jira:ex?ex.jira||'':'',collapsed:ex?!!ex.collapsed:false}; });
-  return {order:ordered,map};
+  const map={}; strat.tasks.forEach(t=>{ const g=groupOf(t); (map[g]||(map[g]=[])).push(t); });
+  const present=new Set(Object.keys(map));
+  const prev=new Map((strat.groups||[]).map(g=>[g.name,g]));
+  const ordered=[...prev.keys()].filter(n=>present.has(n));
+  const known=new Set(ordered);
+  const earliest={}; present.forEach(n=>{ if(!known.has(n)) earliest[n]=Math.min(...map[n].map(t=>+eff[t.id].start)); });
+  const missing=[...present].filter(n=>!known.has(n))
+    .sort((a,b)=> (a===DEFAULT_GROUP)-(b===DEFAULT_GROUP) || earliest[a]-earliest[b]);
+  const order=[...ordered,...missing];
+  strat.groups=order.map(n=>{ const ex=prev.get(n); return {name:n,jira:ex?ex.jira||'':'',collapsed:!!(ex&&ex.collapsed)}; });
+  return {order,map};
 }
 // Единый порядок строк для списка И для Гантта — чтобы они не разъезжались.
 // Возвращает плоский массив строк: {type:'group',name,jira,count,collapsed} либо {type:'task',task}.
-// Учитывает свёрнутость группы (#16) и фильтр по роли (#17).
-function buildRows(tasks){
+// Учитывает свёрнутость группы (#16) и фильтр по роли (#17); opts.all — без них (для выгрузки данных).
+function buildRows(tasks,eff=resolveDates(tasks),opts={}){
   const strat=activeStrategy();
-  const eff=resolveDates(tasks);
   const {order,map}=syncGroups(strat,eff);
-  const rf=state.roleFilter||'';
+  const rf=opts.all?[]:roleFilterSet();
+  const meta=new Map(strat.groups.map(g=>[g.name,g]));
   const rows=[];
   order.forEach(name=>{
-    let items=map[name]; if(!items||!items.length) return;
-    if(rf) items=items.filter(t=>(t.assignee||'')===rf);
+    let items=map[name];
+    if(rf.length) items=items.filter(t=>rf.includes(t.assignee||''));
     if(!items.length) return; // при активном фильтре пустые группы не показываем
-    items=[...items].sort((a,b)=> eff[a.id].start-eff[b.id].start);
-    items=orderMilestones(items);
-    const meta=strat.groups.find(g=>g.name===name)||{};
-    rows.push({type:'group',name,jira:meta.jira||'',count:items.length,collapsed:!!meta.collapsed});
-    if(!meta.collapsed) items.forEach(t=>rows.push({type:'task',task:t}));
+    items=orderMilestones([...items].sort((a,b)=> eff[a.id].start-eff[b.id].start));
+    const g=meta.get(name), collapsed=!opts.all && g.collapsed;
+    rows.push({type:'group',name,jira:g.jira,count:items.length,collapsed});
+    if(!collapsed) items.forEach(t=>rows.push({type:'task',task:t}));
   });
   return rows;
 }
+// Раскладка трека считается один раз за рендер: расписание + строки (список и Гантт берут одни и те же).
+// Во время перетаскивания бара порядок строк заморожен (frozenRows), чтобы блоки не прыгали.
+function computeLayout(){
+  const strat=activeStrategy(), sched=computeSchedule(strat.tasks);
+  return {strat, ...sched, rows: frozenRows || buildRows(strat.tasks, sched.eff)};
+}
+function renderTrack(){ const L=computeLayout(); renderTasks(L); renderGantt(L); }
 // Свернуть/развернуть группу (#16)
 function toggleGroupCollapse(name){
   const strat=activeStrategy(); const g=(strat.groups||[]).find(x=>x.name===name); if(!g) return;
@@ -597,8 +649,6 @@ function editGroupJira(name){
   const v=prompt('JIRA-ключ для группы «'+name+'» (напр. PROJ-100). Пусто — убрать:',g.jira||'');
   if(v===null) return; g.jira=v.trim(); render();
 }
-// При перетаскивании отдаём зафиксированный порядок, иначе — пересчитанный
-function displayRows(tasks){ return frozenRows || buildRows(tasks); }
 // Веха ставится сразу под своей связанной задачей (позднейшим предшественником в той же группе)
 function orderMilestones(items){
   const res=[...items];
@@ -612,12 +662,10 @@ function orderMilestones(items){
   return res;
 }
 
-function renderTasks(){
-  const strat=activeStrategy();
-  const {eff}=computeSchedule(strat.tasks);
+function renderTasks({eff,rows}){
   const dl=parseDate(state.deadline);
   const host=document.getElementById('taskRows'); host.innerHTML='';
-  displayRows(strat.tasks).forEach(r=>{
+  rows.forEach(r=>{
     if(r.type==='group'){
       const d=document.createElement('div'); d.className='g-group'; d.dataset.group=r.name;
       const jiraHtml=r.jira
@@ -628,10 +676,12 @@ function renderTasks(){
         `<span class="gname" title="Двойной клик — переименовать группу">${esc(r.name)}</span>`+
         `<span class="gcount">· ${r.count}</span><span class="gspacer"></span>`+
         jiraHtml+
+        `<button class="gscen" title="Создать сценарий из группы">⇒</button>`+
         `<button class="gjira-edit" title="JIRA для группы">🔗</button>`;
       const nameSpan=d.querySelector('.gname');
       nameSpan.ondblclick=(e)=>{ e.stopPropagation(); beginGroupRename(r.name,nameSpan); };
       d.querySelector('.gcaret').onclick=(e)=>{ e.stopPropagation(); toggleGroupCollapse(r.name); };
+      d.querySelector('.gscen').onclick=(e)=>{ e.stopPropagation(); openScenarioForGroup(r.name); };
       d.querySelector('.gjira-edit').onclick=(e)=>{ e.stopPropagation(); editGroupJira(r.name); };
       wireGroupDrag(d,r.name);
       host.appendChild(d); return;
@@ -652,13 +702,10 @@ function renderTasks(){
 const ZOOM={ day:24, week:9, month:4 };
 let GCTX={dayW:24,eff:{}}; // контекст для перетаскивания баров
 
-function renderGantt(){
-  const strat=activeStrategy();
+function renderGantt({strat,minStart,maxEnd,eff,rows}){ // rows — те же, что у списка слева
   const body=document.getElementById('ganttInner');
   const head=document.getElementById('ganttHead');
   if(!strat.tasks.length){ head.innerHTML=''; body.innerHTML='<div style="padding:40px;color:var(--muted)">Нет задач. Нажмите «+ Задача».</div>'; return; }
-  const {minStart,maxEnd,eff}=computeSchedule(strat.tasks);
-  const rows=displayRows(strat.tasks); // тот же порядок и группы, что и в списке слева
   const zoom=state.zoom, dayW=ZOOM[zoom]||24, rowH=34, headH=48;
   const dl=parseDate(state.deadline);
   const start=new Date(minStart); start.setDate(start.getDate()-3);
@@ -668,7 +715,7 @@ function renderGantt(){
   const W=totalDays*dayW, bodyH=rows.length*rowH+6;
   const rowIndex={}; rows.forEach((r,i)=>{ if(r.type==='task') rowIndex[r.task.id]=i; });
   const xOf=(dt)=>Math.round((dt-start)/86400000)*dayW;
-  GCTX={dayW,eff};
+  GCTX={dayW,eff,start};
 
   // ===== ШАПКА (ось дат) — отдельный SVG, прилипает сверху =====
   let hs=`<svg width="${W}" height="${headH}" xmlns="http://www.w3.org/2000/svg" style="display:block;background:var(--panel)">`;
@@ -767,14 +814,8 @@ function openTask(id){
   document.getElementById('taskModalTitle').textContent = t?'Редактировать задачу':'Новая задача';
   document.getElementById('f_name').value = t?t.name:'';
   document.getElementById('f_group').value = t?(t.group||''):'';
-  const gl=document.getElementById('groupList'); gl.innerHTML='';
-  [...new Set(strat.tasks.map(x=>groupOf(x)))].forEach(g=>gl.innerHTML+=`<option value="${esc(g)}">`);
-  const cur = t?(t.assignee||''):'';
-  const roles = state.roles||[];
-  let opts='<option value="">— не задан —</option>';
-  roles.forEach(r=>{ opts+=`<option value="${esc(r.name)}"${r.name===cur?' selected':''}>${esc(r.name)}</option>`; });
-  if(cur && !roles.some(r=>r.name===cur)) opts+=`<option value="${esc(cur)}" selected>${esc(cur)} (вне списка)</option>`;
-  const asg=document.getElementById('f_assignee'); asg.innerHTML=opts; asg.value=cur;
+  document.getElementById('groupList').innerHTML=[...new Set(strat.tasks.map(groupOf))].map(g=>`<option value="${esc(g)}">`).join('');
+  fillSelect(document.getElementById('f_assignee'), (state.roles||[]).map(r=>r.name), t?(t.assignee||''):'', '— не задан —');
   document.getElementById('f_jira').value = t?(t.jira||''):'';
   selColor = (t&&t.color)?t.color:'#4f8cff'; renderSwatches();
   onAssigneeInput(); // ручной цвет прячем, когда выбрана роль (цвет задаёт роль)
@@ -786,9 +827,11 @@ function openTask(id){
   document.getElementById('taskDupBtn').style.display = t?'inline-block':'none';
   // deps
   depSel = new Set(t&&t.deps ? t.deps : []);
+  depsEff = resolveDates(strat.tasks); // считаем один раз на открытие, а не на каждую клавишу поиска
   document.getElementById('f_depsearch').value='';
   renderDeps('');
   openModal('taskModal');
+  requestAnimationFrame(scrollDepsToCurrentGroup); // #22.1 (после показа модалки — offsetTop валиден)
 }
 // Список предшественников с группой/стримом, ответственным и датой — чтобы различать одноимённые задачи
 function renderDeps(filter){
@@ -797,7 +840,7 @@ function renderDeps(filter){
   const others=strat.tasks.filter(x=>x.id!==editingTaskId);
   if(!others.length){ box.innerHTML='<span class="mini">Пока нет других задач</span>'; return; }
   const f=(filter||'').trim().toLowerCase();
-  const eff=resolveDates(strat.tasks);
+  const eff=depsEff||resolveDates(strat.tasks);
   const cand=others.filter(x=> !f || (x.name+' '+(x.group||'')+' '+(x.assignee||'')).toLowerCase().includes(f))
                    .sort((a,b)=> eff[a.id].start-eff[b.id].start);
   if(!cand.length){ box.innerHTML='<span class="mini">Ничего не найдено</span>'; return; }
@@ -805,7 +848,7 @@ function renderDeps(filter){
   cand.forEach(x=>{ const g=groupOf(x); let e=groups.find(z=>z.name===g); if(!e){ e={name:g,items:[]}; groups.push(e); } e.items.push(x); });
   let html='';
   groups.forEach(g=>{
-    html+=`<div class="depGroup">${esc(g.name)}</div>`;
+    html+=`<div class="depGroup" data-group="${esc(g.name)}">${esc(g.name)}</div>`;
     g.items.forEach(x=>{
       const checked=depSel.has(x.id)?'checked':'';
       const meta=`${x.assignee?esc(x.assignee)+' · ':''}${fmt(eff[x.id].start)}`;
@@ -813,6 +856,15 @@ function renderDeps(filter){
     });
   });
   box.innerHTML=html;
+}
+// #22.1: при открытии карточки прокрутить список связей к группе текущей задачи
+function scrollDepsToCurrentGroup(){
+  if(!editingTaskId) return;
+  const box=document.getElementById('f_deps'); if(!box) return;
+  const strat=activeStrategy(); const et=strat.tasks.find(x=>x.id===editingTaskId); if(!et) return;
+  const gname=groupOf(et);
+  const gh=[...box.querySelectorAll('.depGroup')].find(el=>el.dataset.group===gname);
+  if(gh) box.scrollTop=Math.max(0, gh.offsetTop-6);
 }
 function toggleDep(id,on){ if(on) depSel.add(id); else depSel.delete(id); }
 function filterDeps(v){ renderDeps(v); }
@@ -898,35 +950,93 @@ function saveStrategy(){
   closeModal('stratModal'); render();
 }
 
-/* ================= Compare ================= */
-function openCompare(){
-  const grid=document.getElementById('cmpGrid'); grid.innerHTML='';
-  state.strategies.forEach(s=>{
-    const {minStart,maxEnd,critical}=computeSchedule(s.tasks);
-    const totalWD=s.tasks.reduce((a,t)=>a+(t.milestone?0:t.dur),0);
-    const done=s.tasks.length?Math.round(s.tasks.reduce((a,t)=>a+(t.milestone?0:t.progress*t.dur),0)/(totalWD||1)):0;
-    const critWD=s.tasks.filter(t=>critical.has(t.id)).reduce((a,t)=>a+(t.milestone?0:t.dur),0);
-    const span = s.tasks.length? Math.round((maxEnd-minStart)/86400000)+1 : 0;
-    grid.innerHTML+=`<div class="cmpCard">
-      <h3>${esc(s.name)}</h3>
-      <div class="num">${s.tasks.length? maxEnd.toLocaleDateString('ru') : '—'}</div>
-      <div class="hint">финиш стратегии</div>
-      <div style="margin-top:10px">
-        <div class="cmpRow"><span>Задач</span><b>${s.tasks.length}</b></div>
-        <div class="cmpRow"><span>Календарный срок</span><b>${span} дн.</b></div>
-        <div class="cmpRow"><span>Трудозатраты</span><b>${totalWD} чел-дн</b></div>
-        <div class="cmpRow"><span>Критический путь</span><b>${critWD} дн.</b></div>
-        <div class="cmpRow"><span>Готовность</span><b>${done}%</b></div>
-      </div></div>`;
+/* ================= Сценарии (#24) ================= */
+let editingScenarioId=null;
+function onAddClick(){ if(state.view==='scenarios') openScenario(); else openTask(); }
+// Заполнить <select> опциями из values, сохранив текущее значение, даже если его нет в списке
+function fillSelect(sel, values, cur, emptyLabel){
+  if(!sel) return;
+  let opts=`<option value="">${esc(emptyLabel)}</option>`;
+  values.forEach(v=>{ opts+=`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`; });
+  if(cur && !values.includes(cur)) opts+=`<option value="${esc(cur)}" selected>${esc(cur)} (вне списка)</option>`;
+  sel.innerHTML=opts; sel.value=cur||'';
+}
+function openScenario(id, prefillName){
+  editingScenarioId=id||null;
+  const sc = id ? (state.scenarios||[]).find(x=>x.id===id) : null;
+  document.getElementById('scenModalTitle').textContent = sc?'Редактировать сценарий':'Новый сценарий';
+  document.getElementById('sc_name').value = sc?sc.name : (prefillName||'');
+  document.getElementById('sc_desc').value = sc?(sc.desc||'') : '';
+  fillSelect(document.getElementById('sc_assignee'), (state.roles||[]).map(r=>r.name), sc?(sc.assignee||''):'', '— не задан —');
+  fillSelect(document.getElementById('sc_stage'), state.stages||[], sc?(sc.stage||''):'', '— не задан —');
+  document.getElementById('sc_comment').value = sc?(sc.comment||'') : '';
+  document.getElementById('scenDeleteBtn').style.display = sc?'inline-block':'none';
+  openModal('scenModal');
+}
+function openScenarioForGroup(groupName){ openScenario(null, groupName); } // кнопка «=>» у группы (#24)
+function saveScenario(){
+  const name=document.getElementById('sc_name').value.trim();
+  const assignee=document.getElementById('sc_assignee').value;
+  const stage=document.getElementById('sc_stage').value;
+  const miss=[]; if(!name)miss.push('Название'); if(!stage)miss.push('Этап'); if(!assignee)miss.push('Ответственный');
+  if(miss.length){ alert('Заполните обязательные поля: '+miss.join(', ')); return; } // нельзя сохранить без них
+  const data={ name, desc:document.getElementById('sc_desc').value.trim(), assignee, stage,
+    comment:document.getElementById('sc_comment').value.trim() };
+  state.scenarios=state.scenarios||[];
+  const now=Date.now();
+  if(editingScenarioId){
+    const sc=state.scenarios.find(s=>s.id===editingScenarioId);
+    if(sc.stage!==stage) data.stageChanged=now; // этап сменился — обновляем дату изменения статуса
+    Object.assign(sc,data);
+  } else {
+    data.id=uid(); data.created=now; data.stageChanged=now; state.scenarios.push(data);
+  }
+  closeModal('scenModal'); render();
+}
+function setScenSort(v){ state.scenSort=v||'added'; render(); }
+function lastStage(){ const s=state.stages||[]; return s.length?s[s.length-1]:null; }
+function deleteScenario(){
+  if(!editingScenarioId) return;
+  state.scenarios=(state.scenarios||[]).filter(s=>s.id!==editingScenarioId);
+  closeModal('scenModal'); render();
+}
+function renderScenarios(){
+  const host=document.getElementById('scenBoard'); if(!host) return;
+  const sortSel=document.getElementById('scenSort'); if(sortSel) sortSel.value=state.scenSort||'added';
+  const list=[...(state.scenarios||[])];
+  if(!list.length){ host.innerHTML='<div class="scenEmpty">Пока нет сценариев. Нажмите «+ Сценарий» вверху справа.</div>'; return; }
+  const stages=state.stages||[], last=lastStage(), sort=state.scenSort||'added';
+  const isDone=sc=> !!last && sc.stage===last;
+  const stageIdx=sc=>{ const i=stages.indexOf(sc.stage); return i<0?999:i; };
+  // «Завершённые» (последний этап) — всегда в конец; внутри групп — выбранная сортировка
+  list.sort((a,b)=>{
+    const da=isDone(a)?1:0, db=isDone(b)?1:0; if(da!==db) return da-db;
+    if(sort==='status') return stageIdx(a)-stageIdx(b) || (b.created||0)-(a.created||0);
+    if(sort==='stage_changed') return (b.stageChanged||0)-(a.stageChanged||0);
+    return (b.created||0)-(a.created||0); // added — новые сверху
   });
-  openModal('cmpModal');
+  const d=ts=> ts?new Date(ts).toLocaleDateString('ru'):'—';
+  host.innerHTML=list.map(sc=>{
+    const col=roleColor(sc.assignee)||'var(--muted)';
+    return `<div class="scenCard${isDone(sc)?' done':''}" onclick="openScenario('${sc.id}')">
+      <div class="scenHead"><span class="scenTitle">${esc(sc.name)}</span>${sc.stage?`<span class="scenStage">${esc(sc.stage)}</span>`:''}</div>
+      ${sc.assignee?`<div class="scenRole"><i class="sw" style="border-radius:50%;width:10px;height:10px;background:${esc(col)}"></i> ${esc(sc.assignee)}</div>`:''}
+      ${sc.desc?`<div class="scenDesc">${esc(sc.desc)}</div>`:''}
+      ${sc.comment?`<div class="scenComment">💬 ${esc(sc.comment)}</div>`:''}
+      <div class="scenDates"><span>Добавлен: ${d(sc.created)}</span><span>Статус от: ${d(sc.stageChanged)}</span></div>
+    </div>`;
+  }).join('');
 }
 
 /* ================= Export / Import ================= */
+// Скачать blob файлом; URL освобождаем после клика, чтобы не копить объекты в памяти
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function fileStem(){ return 'roadmap-'+(activeStrategy().name||'strategy').replace(/[^\wа-яё-]+/gi,'_')+'-'+fmt(new Date()); }
 function exportJSON(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='roadmap-'+stampNow()+'.json'; a.click();
+  downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'roadmap-'+stampNow()+'.json');
   markSaved(); // #14: выгрузили — фиксируем текущее состояние как сохранённое
 }
 /* ---- XLSX (без библиотек: собираем OOXML + ZIP вручную) ---- */
@@ -936,13 +1046,12 @@ function exportXLSX(){
   const byId={}; strat.tasks.forEach(t=>byId[t.id]=t);
   const headers=['Задача','Группа/стрим','Ответственный','Старт','Дней','Прогресс %','JIRA','Тип','Зависимости'];
   const data=[];
-  buildRows(strat.tasks).forEach(r=>{ if(r.type!=='task') return; const t=r.task;
+  // all: в Excel — все задачи, независимо от свёрнутых групп и фильтра по ролям (это вид, а не данные)
+  buildRows(strat.tasks,eff,{all:true}).forEach(r=>{ if(r.type!=='task') return; const t=r.task;
     const deps=(t.deps||[]).map(d=>byId[d]?byId[d].name:'').filter(Boolean).join(' | ');
     data.push([t.name, groupOf(t), t.assignee||'', fmt(eff[t.id].start), t.milestone?'':Number(t.dur), t.milestone?'':Number(t.progress), t.jira||'', t.milestone?'Веха':'Задача', deps]);
   });
-  const blob=buildXlsx(headers,data,[40,20,20,12,7,11,16,10,44]);
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='roadmap-'+(strat.name||'strategy').replace(/[^\wа-яё-]+/gi,'_')+'-'+fmt(new Date())+'.xlsx'; a.click();
+  downloadBlob(buildXlsx(headers,data,[40,20,20,12,7,11,16,10,44]),fileStem()+'.xlsx');
 }
 function xmlEsc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])); }
 function colLetter(n){ let s=''; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
@@ -999,9 +1108,7 @@ function zipStore(files){ // ZIP без сжатия (store) — Excel это п
 /* ---- PNG ---- */
 function clip(s,n){ s=s||''; return s.length>n ? s.slice(0,n-1)+'…' : s; }
 function buildExportSVG(){
-  const strat=activeStrategy();
-  const {minStart,maxEnd,eff}=computeSchedule(strat.tasks);
-  const rows=buildRows(strat.tasks);
+  const {strat,minStart,maxEnd,eff,rows}=computeLayout(); // PNG — как на экране (со свёрнутыми группами и фильтром)
   if(!rows.length) return null;
   const zoom=state.zoom, dayW=ZOOM[zoom]||24, rowH=34, headH=48, leftW=300;
   const dl=parseDate(state.deadline);
@@ -1060,7 +1167,7 @@ function exportPNG(){
   img.onload=()=>{
     const c=document.createElement('canvas'); c.width=r.W*scale; c.height=r.H*scale;
     const ctx=c.getContext('2d'); ctx.scale(scale,scale); ctx.drawImage(img,0,0); URL.revokeObjectURL(url);
-    c.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='roadmap-'+(activeStrategy().name||'strategy').replace(/[^\wа-яё-]+/gi,'_')+'-'+fmt(new Date())+'.png'; a.click(); });
+    c.toBlob(b=>downloadBlob(b,fileStem()+'.png'));
   };
   img.onerror=()=>{ URL.revokeObjectURL(url); alert('Не удалось сгенерировать PNG'); };
   img.src=url;
@@ -1086,7 +1193,7 @@ function openJira(key,ev){
 }
 function openSettings(){
   document.getElementById('s_jirabase').value=state.jiraBase||'';
-  renderRolesEditor(); renderMarkersEditor();
+  renderRolesEditor(); renderMarkersEditor(); renderStagesEditor();
   openModal('settingsModal');
 }
 function saveSettings(){
@@ -1109,6 +1216,12 @@ function saveSettings(){
   });
   markers.sort((a,b)=>a.date<b.date?-1:1);
   state.markers=markers;
+  // Этапы для сценариев (#24): список имён, пустые и дубли убираем
+  const stages=[];
+  document.querySelectorAll('#s_stages .editRow').forEach(row=>{
+    const name=row.querySelector('.st-name').value.trim(); if(name && !stages.includes(name)) stages.push(name);
+  });
+  state.stages=stages;
   closeModal('settingsModal'); render();
 }
 /* ---- Редакторы ролей и важных дат в настройках (#17, #15) ---- */
@@ -1133,10 +1246,16 @@ function markerRowHtml(name,date,color){
     swatchPickerHtml(color||MARKER_DEF_COLOR)+
     `<button class="del" title="Удалить" onclick="this.closest('.editRow').remove()">✕</button></div>`;
 }
+function stageRowHtml(name){
+  return `<div class="editRow"><input type="text" class="st-name" placeholder="Этап, напр. Пилот" value="${esc(name||'')}">`+
+    `<button class="del" title="Удалить" onclick="this.closest('.editRow').remove()">✕</button></div>`;
+}
 function renderRolesEditor(){ document.getElementById('s_roles').innerHTML=(state.roles||[]).map(r=>roleRowHtml(r.name,r.color)).join(''); }
 function renderMarkersEditor(){ document.getElementById('s_markers').innerHTML=(state.markers||[]).map(m=>markerRowHtml(m.name,m.date,m.color)).join(''); }
+function renderStagesEditor(){ document.getElementById('s_stages').innerHTML=(state.stages||[]).map(st=>stageRowHtml(st)).join(''); }
 function addRoleRow(){ document.getElementById('s_roles').insertAdjacentHTML('beforeend',roleRowHtml('',ROLE_DEF_COLOR)); }
 function addMarkerRow(){ document.getElementById('s_markers').insertAdjacentHTML('beforeend',markerRowHtml('',state.deadline||fmt(new Date()),MARKER_DEF_COLOR)); }
+function addStageRow(){ document.getElementById('s_stages').insertAdjacentHTML('beforeend',stageRowHtml('')); }
 
 /* ================= Иконки (единый набор, монохром, SVG) ================= */
 const ICONS={
@@ -1144,7 +1263,6 @@ const ICONS={
   flag:'<path d="M4 22V3"/><path d="M4 4h13l-2.5 4L17 12H4z"/>',
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
-  bar:'<line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/><line x1="3" y1="20" x2="21" y2="20"/>',
   more:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
   download:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
@@ -1171,6 +1289,9 @@ function seed(){
   const test={id:uid(),name:'Тест',assignee:'',start:'2026-07-06',dur:5,color:'#4f8cff',progress:0,milestone:false,deps:[],group:''};
   return {
     active:s1id,
+    view:'roadmap',
+    scenarios:[],
+    stages:[],
     strategies:[
       {id:s1id,name:'Стратегия 1',tasks:[test]}
     ]
@@ -1181,13 +1302,14 @@ function seed(){
 (function dragBars(){
   const chart=document.getElementById('ganttInner');
   let d=null, raf=false;
-  const scheduleRender=()=>{ if(raf)return; raf=true; requestAnimationFrame(()=>{ raf=false; render(); }); };
+  // Во время drag перерисовываем только трек: без вкладок/фильтра и без записи в localStorage (это на mouseup)
+  const scheduleRender=()=>{ if(raf)return; raf=true; requestAnimationFrame(()=>{ raf=false; renderTrack(); }); };
   chart.addEventListener('mousedown',e=>{
     const el=e.target.closest('[data-bar]'); if(!el) return;
     const strat=activeStrategy(); const t=strat.tasks.find(x=>x.id===el.getAttribute('data-bar')); if(!t) return;
     const mode=el.hasAttribute('data-resize')?'resize':'move';
     const anchor=(GCTX.eff[t.id]&&GCTX.eff[t.id].start)?GCTX.eff[t.id].start:parseDate(t.start);
-    d={t,mode,x0:e.clientX,start0:t.start,dur0:t.dur,anchor,moved:false};
+    d={t,mode,x0:e.clientX,start0:t.start,dur0:t.dur,anchor,moved:false,dd:0};
     frozenRows=buildRows(strat.tasks); // заморозить порядок строк на время перетаскивания
     document.body.style.cursor=mode==='resize'?'ew-resize':'grabbing';
     document.body.style.userSelect='none';
@@ -1196,7 +1318,8 @@ function seed(){
   window.addEventListener('mousemove',e=>{
     if(!d) return;
     const dd=Math.round((e.clientX-d.x0)/GCTX.dayW);
-    if(dd!==0) d.moved=true;
+    if(dd===d.dd) return; // в пределах того же дня — ничего не меняется, не перерисовываем
+    d.dd=dd; if(dd!==0) d.moved=true;
     if(d.mode==='move'){ d.t.start=fmt(addDays(parseDate(d.start0),dd)); }
     else { const origEnd=addWorkDays(d.anchor,Math.max(d.dur0,1)-1); d.t.dur=workDaysInclusive(d.anchor,addDays(origEnd,dd)); }
     scheduleRender();
@@ -1205,7 +1328,7 @@ function seed(){
     if(!d) return; const dd=d; d=null;
     document.body.style.cursor=''; document.body.style.userSelect='';
     frozenRows=null; // разморозить и пересчитать порядок один раз
-    if(!dd.moved) openTask(dd.t.id); else { save(); render(); }
+    if(!dd.moved) openTask(dd.t.id); else render(); // render() сам сохраняет
   });
 })();
 
@@ -1223,9 +1346,19 @@ function seed(){
 // #14: предупреждать браузером о несохранённых (не выгруженных в JSON) изменениях
 window.addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
 
+// #20: при открытии прокрутить трек по горизонтали до «сегодня − 2 недели»
+function scrollTrackToToday(){
+  const sc=document.getElementById('scroll'); if(!sc||!GCTX.start) return;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const target=addDays(today,-14);
+  const x=Math.round((target-GCTX.start)/86400000)*GCTX.dayW;
+  sc.scrollLeft=Math.max(0,x);
+}
+
 initIcons();
 render();
 booting=false; markSaved(); // стартовое состояние считаем сохранённым
+requestAnimationFrame(scrollTrackToToday); // #20: автоскролл трека при открытии
 </script>
 </body>
 </html>
