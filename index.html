@@ -205,6 +205,7 @@
     </div>
     <label class="dl roadmap-only" title="Дедлайн квартала"><span class="ic" data-icon="flag"></span><input type="date" id="deadlineInput" onchange="setDeadline(this.value)"></label>
     <button class="btn roadmap-only" id="labelToggle" onclick="toggleLabel()"><span class="ic" data-icon="tag"></span></button>
+    <button class="btn roadmap-only" onclick="openGroupTemplate()" title="Создать группу задач по шаблону"><span class="ic" data-icon="plus"></span>Группа</button>
     <button class="btn primary" onclick="onAddClick()"><span class="ic" data-icon="plus"></span><span id="addBtnText">Задача</span></button>
     <div class="menu" id="fileMenu">
       <button class="btn" onclick="toggleMenu(event)"><span class="ic" data-icon="more"></span>Ещё</button>
@@ -314,6 +315,23 @@
     <div class="modalActions">
       <button class="btn" onclick="closeModal('stratModal')">Отмена</button>
       <button class="btn primary" onclick="saveStrategy()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group from template modal -->
+<div class="overlay" id="tplModal">
+  <div class="modal">
+    <h2>Новая группа по шаблону</h2>
+    <div class="field"><label>Название группы *</label><input id="tpl_name" placeholder="Напр. Модуль продаж. Пилот" onkeydown="if(event.key==='Enter')createGroupFromTemplate()"></div>
+    <div class="field"><label>Группа-образец</label><select id="tpl_src" onchange="updateTplInfo()"></select>
+      <div class="hint" id="tpl_info"></div>
+    </div>
+    <div class="field"><label>Старт цепочки</label><input type="date" id="tpl_start"></div>
+    <div class="hint">Копируются задачи, вехи, связи, длительности и ответственные. Прогресс обнуляется, JIRA-ключи не копируются. Даты сдвигаются так, чтобы цепочка началась с выбранного дня.</div>
+    <div class="modalActions">
+      <button class="btn" onclick="closeModal('tplModal')">Отмена</button>
+      <button class="btn primary" onclick="createGroupFromTemplate()">Создать</button>
     </div>
   </div>
 </div>
@@ -957,6 +975,58 @@ function saveStrategy(){
   const s={id:uid(),name,tasks};
   state.strategies.push(s); state.active=s.id;
   closeModal('stratModal'); render();
+}
+
+/* ================= Группа по шаблону (копия группы-образца) ================= */
+const TPL_SEP='\u0001'; // разделитель stratId|groupName в value селекта (в именах не встречается)
+// Все группы всех стратегий как возможные образцы, в порядке вкладок и групп
+function templateSources(){
+  const out=[];
+  state.strategies.forEach(s=>{
+    const names=[...new Set(s.tasks.map(groupOf))];
+    const ordered=(s.groups||[]).map(g=>g.name).filter(n=>names.includes(n));
+    [...ordered,...names.filter(n=>!ordered.includes(n))].forEach(g=>out.push({strat:s,group:g}));
+  });
+  return out;
+}
+function openGroupTemplate(){
+  const src=templateSources();
+  if(!src.length){ alert('Пока нет групп-образцов: сначала создайте задачи с группой.'); return; }
+  const key=x=>x.strat.id+TPL_SEP+x.group;
+  // по умолчанию: последний использованный образец, иначе группа из стратегии «Эталон…», иначе первая
+  const ref=src.find(x=>key(x)===state.tplSource)||src.find(x=>/эталон/i.test(x.strat.name))||src[0];
+  document.getElementById('tpl_src').innerHTML=src.map(x=>`<option value="${esc(key(x))}"${x===ref?' selected':''}>${esc(x.strat.name)} › ${esc(x.group)}</option>`).join('');
+  document.getElementById('tpl_name').value='';
+  document.getElementById('tpl_start').value=fmt(new Date());
+  updateTplInfo(); openModal('tplModal');
+  requestAnimationFrame(()=>document.getElementById('tpl_name').focus());
+}
+function tplPick(){
+  const [sid,group]=document.getElementById('tpl_src').value.split(TPL_SEP);
+  const s=state.strategies.find(x=>x.id===sid);
+  return s?{strat:s,group,tasks:s.tasks.filter(t=>groupOf(t)===group)}:null;
+}
+function updateTplInfo(){
+  const p=tplPick(), el=document.getElementById('tpl_info'); if(!el) return;
+  const ms=p?p.tasks.filter(t=>t.milestone).length:0;
+  el.textContent=p?`Будет создано — задач: ${p.tasks.length-ms}, вех: ${ms}`:'';
+}
+function createGroupFromTemplate(){
+  const name=document.getElementById('tpl_name').value.trim();
+  if(!name){ alert('Укажите название группы'); return; }
+  const strat=activeStrategy();
+  if(strat.tasks.some(t=>groupOf(t)===name)){ alert('Группа «'+name+'» уже есть в этой стратегии — выберите другое название'); return; }
+  const p=tplPick(); if(!p||!p.tasks.length) return;
+  const start=document.getElementById('tpl_start').value||fmt(new Date());
+  // сдвиг: самая ранняя ручная дата образца → выбранный старт; промежутки между задачами сохраняются
+  const min=p.tasks.reduce((m,t)=>t.start<m?t.start:m, p.tasks[0].start);
+  const delta=Math.round((parseDate(start)-parseDate(min))/86400000);
+  const idMap={}; p.tasks.forEach(t=>idMap[t.id]=uid());
+  p.tasks.forEach(t=>strat.tasks.push({...t, id:idMap[t.id], group:name, jira:'', progress:0,
+    start:fmt(addDays(parseDate(t.start),delta)),
+    deps:(t.deps||[]).map(d=>idMap[d]).filter(Boolean)})); // связи на задачи вне образца не переносим
+  state.tplSource=p.strat.id+TPL_SEP+p.group;
+  closeModal('tplModal'); render();
 }
 
 /* ================= Сценарии (#24) ================= */
